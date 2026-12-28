@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scholarship &amp; Passport Voice Assistant</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --surface-muted: #eef1f7;
+        --text: #161c2c;
+        --text-muted: #4b5568;
+        --border: #cbd3e1;
+        --border-strong: #6b768a;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --accent-contrast: #ffffff;
+        --focus: #0b57d0;
+
+        --good-bg: #e8f7ee;
+        --good-border: #1e7f46;
+        --good-text: #14532d;
+
+        --warn-bg: #fff6e5;
+        --warn-border: #b45309;
+        --warn-text: #78350f;
+
+        --refusal-bg: #f1effa;
+        --refusal-border: #5b4bb7;
+        --refusal-text: #352a75;
+
+        --emergency-bg: #fdecec;
+        --emergency-border: #b91c1c;
+        --emergency-text: #7f1d1d;
+
+        --shadow: 0 10px 30px rgba(22, 28, 44, 0.08);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1420;
+          --surface: #171e2e;
+          --surface-muted: #20293d;
+          --text: #eef2fa;
+          --text-muted: #aeb8cb;
+          --border: #334059;
+          --border-strong: #7b88a1;
+          --accent: #60a5fa;
+          --accent-hover: #93c5fd;
+          --accent-contrast: #0b1220;
+          --focus: #93c5fd;
+
+          --good-bg: #102a1d;
+          --good-border: #4ade80;
+          --good-text: #bbf7d0;
+
+          --warn-bg: #2f200b;
+          --warn-border: #fbbf24;
+          --warn-text: #fde68a;
+
+          --refusal-bg: #221c3d;
+          --refusal-border: #a78bfa;
+          --refusal-text: #ddd6fe;
+
+          --emergency-bg: #361215;
+          --emergency-border: #f87171;
+          --emergency-text: #fecaca;
+
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100svh;
+      }
+
+      .container {
+        max-inline-size: 46rem;
+        margin-inline: auto;
+        padding: clamp(1rem, 4vw, 2.25rem);
+      }
+
+      header {
+        margin-block-end: 1.5rem;
+      }
+
+      h1 {
+        margin: 0 0 0.375rem;
+        font-size: clamp(1.5rem, 3.2vw, 2rem);
+        line-height: 1.2;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--text-muted);
+      }
+
+      .privacy-note {
+        margin-block-start: 0.875rem;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        font-size: 0.9375rem;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: clamp(1rem, 3vw, 1.5rem);
+        box-shadow: var(--shadow);
+      }
+
+      form {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .options-row {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      }
+
+      fieldset {
+        margin: 0;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+      }
+
+      legend {
+        padding-inline: 0.35rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .radio-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 44px;
+        cursor: pointer;
+      }
+
+      .radio-option input[type="radio"] {
+        inline-size: 1.15rem;
+        block-size: 1.15rem;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      label[for="userText"] {
+        font-weight: 600;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      textarea {
+        inline-size: 100%;
+        min-block-size: 7.5rem;
+        padding: 0.75rem 0.875rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: max(1rem, 1em);
+        resize: vertical;
+      }
+
+      .error-inline {
+        margin: 0;
+        color: var(--emergency-border);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      button {
+        font: inherit;
+        font-size: max(1rem, 1em);
+        font-weight: 600;
+        min-block-size: 48px;
+        padding: 0.65rem 1.15rem;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-contrast);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface-muted);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--border);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: currentColor;
+        border-color: currentColor;
+      }
+
+      .btn-outline:hover:not(:disabled) {
+        background: rgba(127, 127, 127, 0.14);
+        background: color-mix(in srgb, currentColor 12%, transparent);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .voice-note {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      .results-area {
+        margin-block-start: 1.5rem;
+        display: grid;
+        gap: 1rem;
+      }
+
+      .loading-card {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .loading-card progress {
+        inline-size: 100%;
+        block-size: 0.6rem;
+        accent-color: var(--accent);
+      }
+
+      .emergency-banner {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius);
+        background: var(--emergency-bg);
+        border: 2px solid var(--emergency-border);
+        color: var(--emergency-text);
+        font-weight: 600;
+      }
+
+      .result-card {
+        padding: 1.25rem;
+        border-radius: var(--radius);
+        border: 2px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        display: grid;
+        gap: 0.875rem;
+      }
+
+      .result-card[data-status="ALL GOOD"] {
+        background: var(--good-bg);
+        border-color: var(--good-border);
+        color: var(--good-text);
+      }
+
+      .result-card[data-status="NEEDS ATTENTION"] {
+        background: var(--warn-bg);
+        border-color: var(--warn-border);
+        color: var(--warn-text);
+      }
+
+      .result-card[data-status="REFUSAL"] {
+        background: var(--refusal-bg);
+        border-color: var(--refusal-border);
+        color: var(--refusal-text);
+      }
+
+      .result-card[data-status="ERROR"] {
+        background: var(--emergency-bg);
+        border-color: var(--emergency-border);
+        color: var(--emergency-text);
+      }
+
+      .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+      }
+
+      .summary-text {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 500;
+      }
+
+      .result-section h2 {
+        margin: 0 0 0.35rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .result-section ul {
+        margin: 0;
+        padding-inline-start: 1.25rem;
+      }
+
+      .result-section p {
+        margin: 0;
+      }
+
+      .speech-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .tts-status {
+        font-size: 0.875rem;
+        font-weight: 500;
+        opacity: 0.9;
+        min-inline-size: 0;
+      }
+
+      footer {
+        margin-block-start: 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+      }
+
+      footer a {
+        color: inherit;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Scholarship &amp; Passport Voice Assistant</h1>
+        <p class="subtitle">
+          Tell me which documents you have ready, and I will check them against the official checklist.
+        </p>
+        <p class="privacy-note" id="privacy-note">
+          <strong>Privacy reminder:</strong> Do not speak or type Aadhaar, passport, PAN, or bank account numbers.
+        </p>
+      </header>
+
+      <main>
+        <div class="card">
+          <form id="check-form" action="/api/check-docs" method="POST" aria-labelledby="form-heading" novalidate>
+            <h2 id="form-heading" style="margin: 0; font-size: 1.15rem;">Check your document checklist</h2>
+
+            <div class="options-row">
+              <fieldset>
+                <legend>Service</legend>
+                <label class="radio-option" for="need-scholarship">
+                  <input type="radio" id="need-scholarship" name="need" value="scholarship" checked />
+                  <span>Scholarship (NSP)</span>
+                </label>
+                <label class="radio-option" for="need-passport">
+                  <input type="radio" id="need-passport" name="need" value="passport" />
+                  <span>Passport Seva</span>
+                </label>
+              </fieldset>
+
+              <fieldset>
+                <legend>Reply language</legend>
+                <label class="radio-option" for="lang-en">
+                  <input type="radio" id="lang-en" name="lang" value="en" checked />
+                  <span>English</span>
+                </label>
+                <label class="radio-option" for="lang-hinglish">
+                  <input type="radio" id="lang-hinglish" name="lang" value="hinglish" />
+                  <span>Hinglish</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <div class="field">
+              <label for="userText">Which documents do you have ready? (required)</label>
+              <p id="userText-hint" class="hint">
+                Example: "I have my mark sheets, bonafide certificate, and fee receipt, but not my income certificate."
+              </p>
+              <textarea
+                id="userText"
+                name="userText"
+                required
+                aria-describedby="userText-hint privacy-note"
+                placeholder="Type or speak the documents you have..."
+              ></textarea>
+              <p id="userText-error" class="error-inline" role="alert" hidden></p>
+            </div>
+
+            <div class="actions">
+              <button type="submit" id="check-btn" class="btn-primary">Check documents</button>
+              <button type="button" id="mic-btn" class="btn-secondary" aria-pressed="false">
+                Start voice input
+              </button>
+              <button type="button" id="clear-btn" class="btn-secondary">Clear</button>
+            </div>
+            <p id="voice-status" class="voice-note" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="results-area">
+          <div id="loading-panel" class="loading-card" hidden>
+            <strong id="loading-label">Checking your documents…</strong>
+            <progress aria-labelledby="loading-label"></progress>
+          </div>
+
+          <div id="emergency-banner" class="emergency-banner" role="alert" aria-live="assertive" hidden>
+            <span aria-hidden="true">⚠</span>
+            <strong>Emergency detected:</strong>
+            <span id="emergency-text"></span>
+          </div>
+
+          <article id="result-card" class="result-card" aria-labelledby="result-status-text" hidden>
+            <div class="status-row">
+              <div class="status-badge">
+                <span id="result-status-icon" aria-hidden="true"></span>
+                <span id="result-status-text"></span>
+              </div>
+              <div class="speech-controls">
+                <button type="button" id="speak-btn" class="btn-secondary">Speak full result</button>
+                <button type="button" id="btn-stop-speaking" class="btn-outline" hidden disabled>Stop speaking</button>
+                <span id="tts-status" class="tts-status" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <p id="result-summary" class="summary-text"></p>
+
+            <section id="missing-section" class="result-section" hidden>
+              <h2>Missing documents</h2>
+              <ul id="missing-list"></ul>
+            </section>
+
+            <section id="next-step-section" class="result-section" hidden>
+              <h2>Next step</h2>
+              <p id="result-next-step"></p>
+            </section>
+          </article>
+
+          <div id="live-status" role="status" aria-live="polite" style="position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap;"></div>
+        </div>
+      </main>
+
+      <footer>
+        <a href="https://scholarships.gov.in/" target="_blank" rel="noopener noreferrer">National Scholarship Portal</a>
+        <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener noreferrer">Passport Seva Portal</a>
+      </footer>
+    </div>
+
+    <script>
+      const form = document.getElementById("check-form");
+      const userTextEl = document.getElementById("userText");
+      const userTextError = document.getElementById("userText-error");
+      const checkBtn = document.getElementById("check-btn");
+      const micBtn = document.getElementById("mic-btn");
+      const clearBtn = document.getElementById("clear-btn");
+      const voiceStatus = document.getElementById("voice-status");
+      const loadingPanel = document.getElementById("loading-panel");
+      const emergencyBanner = document.getElementById("emergency-banner");
+      const emergencyText = document.getElementById("emergency-text");
+      const resultCard = document.getElementById("result-card");
+      const resultStatusIcon = document.getElementById("result-status-icon");
+      const resultStatusText = document.getElementById("result-status-text");
+      const resultSummary = document.getElementById("result-summary");
+      const missingSection = document.getElementById("missing-section");
+      const missingList = document.getElementById("missing-list");
+      const nextStepSection = document.getElementById("next-step-section");
+      const resultNextStep = document.getElementById("result-next-step");
+      const speakBtn = document.getElementById("speak-btn");
+      const stopSpeakingBtn = document.getElementById("btn-stop-speaking");
+      const ttsStatusEl = document.getElementById("tts-status");
+      const liveStatus = document.getElementById("live-status");
+
+      let lastSpeechChunks = [];
+      let lastLang = "en";
+      let recognition = null;
+      let isListening = false;
+      let currentAudio = null;
+      let currentAudioUrl = null;
+      let activeSpeakRequestId = 0;
+      const activeFetchControllers = new Set();
+      const TTS_FETCH_TIMEOUT_MS = 15000;
+
+      const STATUS_META = {
+        "ALL GOOD": { icon: "✔", label: "ALL GOOD" },
+        "NEEDS ATTENTION": { icon: "!", label: "NEEDS ATTENTION" },
+        REFUSAL: { icon: "⊘", label: "REFUSAL" },
+        ERROR: { icon: "✖", label: "ERROR" },
+      };
+
+      function getSelectedValue(name) {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : "";
+      }
+
+      function announce(message) {
+        liveStatus.textContent = "";
+        window.setTimeout(() => {
+          liveStatus.textContent = message;
+        }, 40);
+      }
+
+      function setStopSpeakingState(isActive, statusLabel = "") {
+        stopSpeakingBtn.hidden = !isActive;
+        stopSpeakingBtn.disabled = !isActive;
+        ttsStatusEl.textContent = statusLabel;
+      }
+
+      function stopSpeaking() {
+        activeSpeakRequestId += 1;
+        for (const controller of activeFetchControllers) {
+          controller.abort();
+        }
+        activeFetchControllers.clear();
+        if (currentAudio) {
+          currentAudio.onended = null;
+          currentAudio.onerror = null;
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        setStopSpeakingState(false, "");
+      }
+
+      window.stopSpeaking = stopSpeaking;
+
+      function sanitizeTextForSpeech(text) {
+        return String(text || "")
+          .replace(/https?:\/\/[^\s<>()]+?(?=[.,;!?]*(?:\s|$))/gi, "")
+          .replace(/[*•#`~_]+/g, " ")
+          .replace(/\s+([.,;!?])/g, "$1")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+      }
+
+      function shortenDocNameForSpeech(docName) {
+        return sanitizeTextForSpeech(docName)
+          .replace(/\s*\([^)]*\)/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+      }
+
+      function splitIntoShortSentences(text, maxLen = 180) {
+        const cleaned = sanitizeTextForSpeech(text);
+        if (!cleaned) {
+          return [];
+        }
+        if (cleaned.length <= maxLen) {
+          return [cleaned];
+        }
+        const rawParts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+        const chunks = [];
+        let buffer = "";
+        for (const part of rawParts) {
+          const piece = part.trim();
+          if (!piece) {
+            continue;
+          }
+          if (!buffer) {
+            buffer = piece;
+          } else if (`${buffer} ${piece}`.length <= maxLen) {
+            buffer = `${buffer} ${piece}`;
+          } else {
+            chunks.push(buffer);
+            buffer = piece;
+          }
+        }
+        if (buffer) {
+          chunks.push(buffer);
+        }
+        return chunks;
+      }
+
+      function buildSpeechChunks(summary, missingDocs, nextStep, lang) {
+        const chunks = [];
+        const cleanSummary = sanitizeTextForSpeech(summary);
+        if (cleanSummary) {
+          chunks.push(cleanSummary);
+        }
+        if (Array.isArray(missingDocs) && missingDocs.length > 0) {
+          const shortDocs = missingDocs
+            .map(shortenDocNameForSpeech)
+            .filter(Boolean);
+          if (shortDocs.length > 0) {
+            const prefix = lang === "hinglish" ? "Missing documents hain: " : "Missing documents: ";
+            chunks.push(`${prefix}${shortDocs.join(", ")}.`);
+          }
+        }
+        const cleanNextStep = sanitizeTextForSpeech(nextStep);
+        if (cleanNextStep) {
+          const prefix = lang === "hinglish" ? "Agla kadam: " : "Next step: ";
+          const nextParts = splitIntoShortSentences(cleanNextStep, 180);
+          if (nextParts.length > 0) {
+            chunks.push(`${prefix}${nextParts[0]}`);
+            for (let i = 1; i < nextParts.length; i += 1) {
+              chunks.push(nextParts[i]);
+            }
+          }
+        }
+        return chunks;
+      }
+
+      function fallbackBrowserSpeakChunk(text, lang, requestId) {
+        return new Promise((resolve) => {
+          if (requestId !== activeSpeakRequestId || !text || !("speechSynthesis" in window)) {
+            resolve();
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = lang === "hinglish" ? "en-IN" : "en-US";
+          utterance.rate = 0.92;
+          let settled = false;
+          const finish = () => {
+            if (settled) {
+              return;
+            }
+            settled = true;
+            resolve();
+          };
+          utterance.onstart = () => {
+            if (requestId === activeSpeakRequestId) {
+              setStopSpeakingState(true, "Speaking… (browser voice)");
+            }
+          };
+          utterance.onend = finish;
+          utterance.onerror = finish;
+          setStopSpeakingState(true, "Speaking… (browser voice)");
+          window.speechSynthesis.speak(utterance);
+        });
+      }
+
+      async function fetchTtsBlob(chunkText, lang, requestId) {
+        const controller = new AbortController();
+        activeFetchControllers.add(controller);
+        const timeoutId = window.setTimeout(() => {
+          controller.abort();
+        }, TTS_FETCH_TIMEOUT_MS);
+
+        try {
+          const response = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunkText, lang }),
+            signal: controller.signal,
+          });
+          if (requestId !== activeSpeakRequestId) {
+            return null;
+          }
+          if (!response.ok) {
+            throw new Error(`TTS HTTP ${response.status}`);
+          }
+          const rawBlob = await response.blob();
+          if (requestId !== activeSpeakRequestId) {
+            return null;
+          }
+          if (!rawBlob || rawBlob.size === 0) {
+            throw new Error("Empty TTS audio response");
+          }
+          return rawBlob.type
+            ? rawBlob
+            : new Blob([rawBlob], { type: "audio/mpeg" });
+        } finally {
+          window.clearTimeout(timeoutId);
+          activeFetchControllers.delete(controller);
+        }
+      }
+
+      function playAudioBlob(blob, requestId) {
+        return new Promise((resolve, reject) => {
+          if (requestId !== activeSpeakRequestId) {
+            resolve();
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          currentAudioUrl = url;
+          currentAudio = audio;
+
+          const cleanup = () => {
+            audio.onended = null;
+            audio.onerror = null;
+            if (currentAudio === audio) {
+              currentAudio = null;
+            }
+            if (currentAudioUrl === url) {
+              URL.revokeObjectURL(url);
+              currentAudioUrl = null;
+            }
+          };
+
+          audio.addEventListener(
+            "play",
+            () => {
+              if (requestId === activeSpeakRequestId) {
+                setStopSpeakingState(true, "Speaking…");
+              }
+            },
+            { once: true },
+          );
+          audio.onended = () => {
+            cleanup();
+            resolve();
+          };
+          audio.onerror = () => {
+            cleanup();
+            reject(new Error("Audio playback error"));
+          };
+
+          audio.play().catch((err) => {
+            cleanup();
+            reject(err);
+          });
+        });
+      }
+
+      async function speakChunks(chunks, lang = getSelectedValue("lang") || "en") {
+        const queue = (Array.isArray(chunks) ? chunks : [chunks])
+          .map(sanitizeTextForSpeech)
+          .filter(Boolean);
+        if (queue.length === 0) {
+          return;
+        }
+
+        stopSpeaking();
+        const requestId = activeSpeakRequestId;
+        setStopSpeakingState(true, "Loading audio…");
+
+        const prefetched = new Map();
+        const startFetch = (index) => {
+          if (index < queue.length && !prefetched.has(index) && requestId === activeSpeakRequestId) {
+            prefetched.set(
+              index,
+              fetchTtsBlob(queue[index], lang, requestId).catch(() => null),
+            );
+          }
+        };
+
+        startFetch(0);
+        if (queue.length > 1) {
+          startFetch(1);
+        }
+
+        try {
+          for (let i = 0; i < queue.length; i += 1) {
+            if (requestId !== activeSpeakRequestId) {
+              return;
+            }
+            startFetch(i + 1);
+            if (i > 0 && !prefetched.has(i)) {
+              startFetch(i);
+            }
+
+            setStopSpeakingState(true, "Loading audio…");
+            const blob = await prefetched.get(i);
+            prefetched.delete(i);
+
+            if (requestId !== activeSpeakRequestId) {
+              return;
+            }
+
+            if (blob) {
+              try {
+                await playAudioBlob(blob, requestId);
+              } catch {
+                await fallbackBrowserSpeakChunk(queue[i], lang, requestId);
+              }
+            } else {
+              await fallbackBrowserSpeakChunk(queue[i], lang, requestId);
+            }
+          }
+        } finally {
+          if (requestId === activeSpeakRequestId) {
+            setStopSpeakingState(false, "");
+          }
+        }
+      }
+
+      function speak(textOrChunks, lang = getSelectedValue("lang") || "en") {
+        return speakChunks(textOrChunks, lang);
+      }
+
+      window.speak = speak;
+
+      function setLoading(isLoading) {
+        loadingPanel.hidden = !isLoading;
+        checkBtn.disabled = isLoading;
+        checkBtn.textContent = isLoading ? "Checking…" : "Check documents";
+        form.setAttribute("aria-busy", String(isLoading));
+      }
+
+      function hideResults() {
+        emergencyBanner.hidden = true;
+        emergencyText.textContent = "";
+        resultCard.hidden = true;
+        resultCard.removeAttribute("data-status");
+        missingSection.hidden = true;
+        missingList.textContent = "";
+        nextStepSection.hidden = true;
+        resultNextStep.textContent = "";
+        resultSummary.textContent = "";
+        lastSpeechChunks = [];
+        stopSpeaking();
+      }
+
+      function renderResult(data, lang) {
+        const status = STATUS_META[data.status] ? data.status : "REFUSAL";
+        const meta = STATUS_META[status];
+        const summary = typeof data.summary === "string" ? data.summary : "";
+        const missingDocs = Array.isArray(data.missingDocs)
+          ? data.missingDocs.filter((item) => typeof item === "string" && item.trim())
+          : [];
+        const nextStep = typeof data.nextStep === "string" ? data.nextStep : "";
+        const isEmergency = Boolean(data.isEmergency);
+
+        if (isEmergency) {
+          emergencyText.textContent =
+            lang === "hinglish"
+              ? "Yeh urgent ya emergency lag raha hai. Kripya neeche diya gaya immediate step follow karein."
+              : "This looks like an urgent situation. Please follow the immediate next step below.";
+          emergencyBanner.hidden = false;
+        } else {
+          emergencyBanner.hidden = true;
+          emergencyText.textContent = "";
+        }
+
+        resultCard.dataset.status = status;
+        resultStatusIcon.textContent = meta.icon;
+        resultStatusText.textContent = meta.label;
+        resultSummary.textContent = summary;
+
+        missingList.textContent = "";
+        if (missingDocs.length > 0) {
+          for (const doc of missingDocs) {
+            const li = document.createElement("li");
+            li.textContent = doc;
+            missingList.appendChild(li);
+          }
+          missingSection.hidden = false;
+        } else {
+          missingSection.hidden = true;
+        }
+
+        if (nextStep) {
+          resultNextStep.textContent = nextStep;
+          nextStepSection.hidden = false;
+        } else {
+          resultNextStep.textContent = "";
+          nextStepSection.hidden = true;
+        }
+
+        const speechChunks = buildSpeechChunks(summary, missingDocs, nextStep, lang);
+        speakBtn.hidden = speechChunks.length === 0;
+        resultCard.hidden = false;
+
+        lastSpeechChunks = speechChunks;
+        lastLang = lang;
+        announce(`${meta.label}. ${summary}`);
+        if (speechChunks.length > 0) {
+          speak(speechChunks, lang);
+        }
+      }
+
+      function renderError(message) {
+        emergencyBanner.hidden = true;
+        resultCard.dataset.status = "ERROR";
+        resultStatusIcon.textContent = STATUS_META.ERROR.icon;
+        resultStatusText.textContent = STATUS_META.ERROR.label;
+        resultSummary.textContent = message;
+        missingSection.hidden = true;
+        missingList.textContent = "";
+        nextStepSection.hidden = true;
+        resultNextStep.textContent = "";
+        speakBtn.hidden = true;
+        resultCard.hidden = false;
+        lastSpeechChunks = [];
+        stopSpeaking();
+        announce(`Error. ${message}`);
+      }
+
+      async function checkDocs() {
+        const need = getSelectedValue("need") || "scholarship";
+        const lang = getSelectedValue("lang") || "en";
+        const userText = userTextEl.value.trim();
+
+        if (!userText) {
+          userTextError.textContent =
+            lang === "hinglish"
+              ? "Kripya batayein ki aapke paas kaun se documents hain."
+              : "Please enter or speak which documents you have ready.";
+          userTextError.hidden = false;
+          userTextEl.setAttribute("aria-invalid", "true");
+          userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note userText-error");
+          userTextEl.focus();
+          return;
+        }
+
+        userTextError.hidden = true;
+        userTextError.textContent = "";
+        userTextEl.removeAttribute("aria-invalid");
+        userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note");
+
+        stopSpeaking();
+        hideResults();
+        setLoading(true);
+
+        try {
+          const response = await fetch("/api/check-docs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ need, userText, lang }),
+          });
+
+          const data = await response.json().catch(() => null);
+
+          if (!response.ok || !data || data.error) {
+            const msg = data?.error || "Could not check documents right now. Please try again.";
+            renderError(msg);
+            return;
+          }
+
+          renderResult(data, lang);
+        } catch {
+          renderError("Network error while contacting the server. Make sure node server.js is running.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      window.checkDocs = checkDocs;
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        checkDocs();
+      });
+
+      userTextEl.addEventListener("input", () => {
+        if (!userTextError.hidden && userTextEl.value.trim()) {
+          userTextError.hidden = true;
+          userTextError.textContent = "";
+          userTextEl.removeAttribute("aria-invalid");
+          userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note");
+        }
+      });
+
+      userTextEl.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !event.isComposing) {
+          event.preventDefault();
+          checkDocs();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        stopSpeaking();
+        userTextEl.value = "";
+        userTextError.hidden = true;
+        userTextEl.removeAttribute("aria-invalid");
+        userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note");
+        hideResults();
+        userTextEl.focus();
+      });
+
+      speakBtn.addEventListener("click", () => {
+        speak(lastSpeechChunks, lastLang);
+      });
+
+      stopSpeakingBtn.addEventListener("click", stopSpeaking);
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        micBtn.disabled = true;
+        voiceStatus.textContent = "Voice input is not supported in this browser. You can type instead.";
+      } else {
+        recognition = new SpeechRecognition();
+        recognition.interimResults = false;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.setAttribute("aria-pressed", "true");
+          micBtn.textContent = "Stop listening";
+          voiceStatus.textContent = "Listening… speak the documents you have.";
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || "";
+          if (transcript) {
+            userTextEl.value = userTextEl.value.trim()
+              ? `${userTextEl.value.trim()} ${transcript}`
+              : transcript;
+            userTextEl.dispatchEvent(new Event("input"));
+            voiceStatus.textContent = "Captured your voice input. Review it and click Check documents.";
+          }
+        };
+
+        recognition.onerror = (e) => {
+          const errorCode = e?.error || "unknown-error";
+          const msg = `Voice input error: ${errorCode}`;
+          userTextEl.value = msg;
+          userTextEl.dispatchEvent(new Event("input"));
+          voiceStatus.textContent = `${msg}. Please check microphone permissions or type instead.`;
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.setAttribute("aria-pressed", "false");
+          micBtn.textContent = "Start voice input";
+        };
+
+        micBtn.addEventListener("click", () => {
+          stopSpeaking();
+          if (isListening) {
+            recognition.stop();
+          } else {
+            recognition.lang = getSelectedValue("lang") === "hinglish" ? "en-IN" : "en-US";
+            recognition.start();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

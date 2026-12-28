@@ -1,0 +1,102 @@
+{
+  "scholarship": {
+    "title": "National Scholarship Portal",
+    "office": "National Scholarship Portal (Ministry of Electronics & Information Technology, Government of India)",
+    "url": "https://scholarships.gov.in/",
+    "note": "Exact requirements and deadlines vary by scholarship scheme. Verify scheme-specific rules directly on the official portal. Never share personal ID or account numbers with this assistant.",
+    "required": [
+      {
+        "name": "Proof of identity (accepted official document)",
+        "required": true
+      },
+      {
+        "name": "Academic mark sheets from previous qualifying examination",
+        "required": true
+      },
+      {
+        "name": "Bonafide student certificate from current institution",
+        "required": true
+      },
+      {
+        "name": "Current academic year admission proof or fee receipt",
+        "required": true
+      },
+      {
+        "name": "Student bank passbook or proof of active bank account for DBT",
+        "required": true
+      },
+      {
+        "name": "Family income certificate from a competent authority",
+        "required": true
+      },
+      {
+        "name": "Recent passport-size photograph",
+        "required": true
+      },
+      {
+        "name": "Domicile or residence certificate (scheme-dependent)",
+        "required": false
+      },
+      {
+        "name": "Caste or category certificate (SC/ST/OBC/EWS, if applicable)",
+        "required": false
+      },
+      {
+        "name": "Disability certificate (for PwD schemes, if applicable)",
+        "required": false
+      },
+      {
+        "name": "Hostel certificate (for hosteller category, if applicable)",
+        "required": false
+      }
+    ]
+  },
+  "passport": {
+    "title": "Passport Seva",
+    "office": "Passport Seva (Ministry of External Affairs, Government of India)",
+    "url": "https://www.passportindia.gov.in/",
+    "note": "Document requirements vary by application type (fresh, reissue, adult, minor, normal, or Tatkaal). Check the official Document Advisor on Passport Seva for your case. Never share personal ID or passport numbers with this assistant.",
+    "required": [
+      {
+        "name": "Online application submission and PSK/POPSK appointment receipt",
+        "required": true
+      },
+      {
+        "name": "Proof of present residential address (accepted official document)",
+        "required": true
+      },
+      {
+        "name": "Proof of date of birth (birth certificate or accepted official document)",
+        "required": true
+      },
+      {
+        "name": "Proof of identity (accepted official document)",
+        "required": true
+      },
+      {
+        "name": "Application fee payment confirmation",
+        "required": true
+      },
+      {
+        "name": "Documentary proof for Non-ECR category (such as 10th pass certificate, if eligible)",
+        "required": false
+      },
+      {
+        "name": "Supporting annexures or declarations (if applicable to your category)",
+        "required": false
+      },
+      {
+        "name": "Old passport booklet (for reissue or renewal only)",
+        "required": false
+      },
+      {
+        "name": "Marriage certificate or name change proof (if applicable)",
+        "required": false
+      },
+      {
+        "name": "Minor consent annexure and parent documents (for applicants under 18)",
+        "required": false
+      }
+    ]
+  }
+}
