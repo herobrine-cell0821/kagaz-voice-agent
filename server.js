@@ -10,7 +10,7 @@ import { EdgeTTS } from "node-edge-tts";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const PACK_PATH = path.join(__dirname, "pack.json");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const ALLOWED_STATUSES = new Set(["ALL GOOD", "NEEDS ATTENTION", "REFUSAL"]);
@@ -274,6 +274,14 @@ app.post("/api/tts", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "voice_agent.html"));
+});
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on 0.0.0.0:${PORT}`);
 });
