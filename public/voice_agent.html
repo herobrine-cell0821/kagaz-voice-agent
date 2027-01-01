@@ -396,13 +396,406 @@
         min-inline-size: 0;
       }
 
+      /* Conversation History / Turn Switcher */
+      .history-section {
+        margin-block-start: 0.5rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.15rem;
+        box-shadow: var(--shadow);
+      }
+
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-block-end: 0.65rem;
+      }
+
+      .history-header h2 {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .history-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .history-item-btn {
+        inline-size: 100%;
+        text-align: start;
+        justify-content: flex-start;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        padding: 0.7rem 0.9rem;
+        min-block-size: 48px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+        color: var(--text);
+        font-weight: 400;
+      }
+
+      .history-item-btn:hover {
+        border-color: var(--border-strong);
+      }
+
+      .history-item-btn[aria-current="true"] {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+
+      .history-item-meta {
+        inline-size: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .history-item-text {
+        font-size: 0.9375rem;
+        color: var(--text);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Bottom Sources & References Bar / Collapsible Panel */
       footer {
         margin-block-start: 1.5rem;
         color: var(--text-muted);
         font-size: 0.875rem;
+        display: grid;
+        gap: 0.875rem;
+      }
+
+      .sources-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.875rem 1rem;
+        box-shadow: var(--shadow);
+        color: var(--text);
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .sources-bar-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+      }
+
+      .sources-title-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .sources-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 12%, var(--surface-muted));
+        color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .sources-turn-label {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .sources-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+      }
+
+      .source-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-block-size: 36px;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-muted);
+        color: var(--text);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-decoration: none;
+        line-height: 1.25;
+        cursor: pointer;
+        transition: border-color 140ms ease, background-color 140ms ease;
+      }
+
+      .source-chip:hover {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface-muted));
+      }
+
+      .source-chip-type {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .sources-empty-note {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .sources-accordion {
+        border-block-start: 1px solid var(--border);
+        padding-block-start: 0.65rem;
+      }
+
+      .sources-accordion > summary {
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 40px;
+        padding-inline: 0.2rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--accent);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .sources-accordion > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .sources-accordion > summary::before {
+        content: "";
+        inline-size: 0.85em;
+        block-size: 0.85em;
+        flex-shrink: 0;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        transform: rotate(-45deg);
+        margin-inline-end: 0.1rem;
+      }
+
+      .sources-accordion[open] > summary::before {
+        transform: rotate(45deg) translateY(-1px);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .sources-accordion > summary::before {
+          transition: transform 0.2s ease;
+        }
+      }
+
+      .sources-accordion::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+      }
+
+      .sources-accordion:not([open])::details-content {
+        block-size: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .sources-accordion::details-content {
+          transition: block-size, content-visibility, display;
+          transition-duration: 0.25s;
+          transition-timing-function: ease-in-out;
+          transition-behavior: allow-discrete;
+        }
+      }
+
+      .sources-drawer-body {
+        padding-block-start: 0.75rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .sources-drawer-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .sources-copy-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn-compact {
+        min-block-size: 38px;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.85rem;
+        border-radius: 8px;
+      }
+
+      .copy-feedback {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--good-border);
+      }
+
+      .sources-detail-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .source-detail-item {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 0.9rem;
+        background: var(--surface-muted);
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .source-detail-item.is-highlighted {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+      }
+
+      .source-detail-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+      }
+
+      .source-detail-title {
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: var(--text);
+      }
+
+      .source-detail-badges {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .source-pill {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+
+      .source-pill-score {
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+      }
+
+      .source-detail-section {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .source-detail-snippet {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--text);
+      }
+
+      .source-detail-link {
+        justify-self: start;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        word-break: break-word;
+      }
+
+      .sources-fallback {
+        border-block-start: 1px dashed var(--border-strong);
+        padding-block-start: 0.7rem;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .sources-fallback h3 {
+        margin: 0;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .sources-fallback-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
+
+      .sources-fallback-list a {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      .sources-disclaimer {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .footer-links {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem 1.25rem;
+        padding-inline: 0.25rem;
       }
 
       footer a {
@@ -521,13 +914,72 @@
             </section>
           </article>
 
+          <section id="history-section" class="history-section" aria-labelledby="history-heading" hidden>
+            <div class="history-header">
+              <h2 id="history-heading">Recent Checks</h2>
+              <span class="sources-turn-label" id="history-hint">Click any message to sync its sources</span>
+            </div>
+            <ul id="history-list" class="history-list" role="list"></ul>
+          </section>
+
           <div id="live-status" role="status" aria-live="polite" style="position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap;"></div>
         </div>
       </main>
 
       <footer>
-        <a href="https://scholarships.gov.in/" target="_blank" rel="noopener noreferrer">National Scholarship Portal</a>
-        <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener noreferrer">Passport Seva Portal</a>
+        <section id="sources-bar" class="sources-bar" aria-label="Sources and References">
+          <div class="sources-bar-top">
+            <div class="sources-title-group">
+              <span id="sources-badge" class="sources-badge">Sources (0)</span>
+              <span id="sources-turn-label" class="sources-turn-label">Knowledge base ready</span>
+            </div>
+            <div id="sources-chips" class="sources-chips"></div>
+          </div>
+
+          <p id="sources-empty-note" class="sources-empty-note">
+            Ask a scholarship or passport question to see citations for that response.
+          </p>
+
+          <details id="sources-drawer" class="sources-accordion">
+            <summary id="sources-drawer-summary">View references &amp; citations</summary>
+            <div class="sources-drawer-body">
+              <div class="sources-drawer-toolbar">
+                <span class="sources-turn-label" id="sources-drawer-meta">
+                  Primary sources and local checklist references
+                </span>
+                <div class="sources-copy-group">
+                  <button type="button" id="btn-copy-citations" class="btn-secondary btn-compact" disabled>
+                    Copy citations
+                  </button>
+                  <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <ul id="sources-detail-list" class="sources-detail-list" role="list"></ul>
+
+              <div id="sources-fallback" class="sources-fallback">
+                <h3>Knowledge Base &amp; References</h3>
+                <ul id="sources-fallback-list" class="sources-fallback-list" role="list">
+                  <li>
+                    <a href="https://scholarships.gov.in/" target="_blank" rel="noopener noreferrer">National Scholarship Portal</a>
+                  </li>
+                  <li>
+                    <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener noreferrer">Passport Seva Portal</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <p class="sources-disclaimer">
+            Verify critical details from primary sources. Do not share personal ID or account numbers.
+          </p>
+        </section>
+
+        <div class="footer-links">
+          <a href="https://scholarships.gov.in/" target="_blank" rel="noopener noreferrer">National Scholarship Portal</a>
+          <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener noreferrer">Passport Seva Portal</a>
+        </div>
       </footer>
     </div>
 
@@ -555,6 +1007,22 @@
       const ttsStatusEl = document.getElementById("tts-status");
       const liveStatus = document.getElementById("live-status");
 
+      const historySection = document.getElementById("history-section");
+      const historyList = document.getElementById("history-list");
+
+      const sourcesBadge = document.getElementById("sources-badge");
+      const sourcesTurnLabel = document.getElementById("sources-turn-label");
+      const sourcesChips = document.getElementById("sources-chips");
+      const sourcesEmptyNote = document.getElementById("sources-empty-note");
+      const sourcesDrawer = document.getElementById("sources-drawer");
+      const sourcesDrawerSummary = document.getElementById("sources-drawer-summary");
+      const sourcesDrawerMeta = document.getElementById("sources-drawer-meta");
+      const sourcesDetailList = document.getElementById("sources-detail-list");
+      const sourcesFallback = document.getElementById("sources-fallback");
+      const sourcesFallbackList = document.getElementById("sources-fallback-list");
+      const copyCitationsBtn = document.getElementById("btn-copy-citations");
+      const copyFeedback = document.getElementById("copy-feedback");
+
       let lastSpeechChunks = [];
       let lastLang = "en";
       let recognition = null;
@@ -564,6 +1032,389 @@
       let activeSpeakRequestId = 0;
       const activeFetchControllers = new Set();
       const TTS_FETCH_TIMEOUT_MS = 15000;
+
+      const conversationTurns = [];
+      let activeTurnId = null;
+      let activeSources = [];
+      let fallbackSources = [
+        {
+          id: "kb-scholarship",
+          title: "National Scholarship Portal",
+          url: "https://scholarships.gov.in/",
+          section: "Ministry of Electronics & Information Technology, Government of India",
+          snippet: "Exact requirements and deadlines vary by scholarship scheme. Verify scheme-specific rules directly on the official portal.",
+          sourceType: "web",
+        },
+        {
+          id: "kb-passport",
+          title: "Passport Seva",
+          url: "https://www.passportindia.gov.in/",
+          section: "Ministry of External Affairs, Government of India",
+          snippet: "Document requirements vary by application type. Check the official Document Advisor on Passport Seva for your case.",
+          sourceType: "web",
+        },
+      ];
+
+      const SOURCE_TYPE_LABELS = {
+        web: "Web",
+        document: "Document",
+        database: "Database",
+        api: "API",
+      };
+
+      function sanitizeHttpUrl(rawUrl) {
+        if (typeof rawUrl !== "string") {
+          return "";
+        }
+        const trimmed = rawUrl.trim();
+        if (!trimmed) {
+          return "";
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch {
+          return "";
+        }
+        return "";
+      }
+
+      function normalizeClientSources(rawSources) {
+        if (!Array.isArray(rawSources)) {
+          return [];
+        }
+        const list = [];
+        for (let i = 0; i < rawSources.length; i += 1) {
+          const item = rawSources[i];
+          if (!item || typeof item !== "object") {
+            continue;
+          }
+          const title = typeof item.title === "string" ? item.title.trim() : "";
+          if (!title) {
+            continue;
+          }
+          const id = typeof item.id === "string" && item.id.trim() ? item.id.trim() : `src-${i + 1}`;
+          const sourceType = SOURCE_TYPE_LABELS[item.sourceType] ? item.sourceType : "document";
+          const safeUrl = sanitizeHttpUrl(item.url);
+          const entry = {
+            id,
+            title,
+            sourceType,
+            url: safeUrl || undefined,
+            snippet: typeof item.snippet === "string" ? item.snippet.trim() : "",
+            section: typeof item.section === "string" ? item.section.trim() : "",
+            page:
+              typeof item.page === "string"
+                ? item.page.trim()
+                : typeof item.page === "number" && Number.isFinite(item.page)
+                  ? String(item.page)
+                  : "",
+            score:
+              typeof item.score === "number" &&
+              Number.isFinite(item.score) &&
+              item.score >= 0 &&
+              item.score <= 1
+                ? item.score
+                : undefined,
+          };
+          list.push(entry);
+        }
+        return list;
+      }
+
+      function renderFallbackKnowledgeBase() {
+        sourcesFallbackList.textContent = "";
+        for (const item of fallbackSources) {
+          const li = document.createElement("li");
+          const safeUrl = sanitizeHttpUrl(item.url);
+          if (safeUrl) {
+            const link = document.createElement("a");
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = item.title;
+            li.appendChild(link);
+          } else {
+            const span = document.createElement("span");
+            span.textContent = item.title;
+            li.appendChild(span);
+          }
+          sourcesFallbackList.appendChild(li);
+        }
+      }
+
+      async function loadFallbackSources() {
+        try {
+          const response = await fetch("/api/sources");
+          if (!response.ok) {
+            return;
+          }
+          const payload = await response.json();
+          const normalized = normalizeClientSources(payload?.sources);
+          if (normalized.length > 0) {
+            fallbackSources = normalized;
+            renderFallbackKnowledgeBase();
+          }
+        } catch {
+          // Keep built-in static baseline references
+        }
+      }
+
+      function highlightSourceDetail(sourceId) {
+        if (!sourceId) {
+          return;
+        }
+        sourcesDrawer.open = true;
+        const items = sourcesDetailList.querySelectorAll(".source-detail-item");
+        for (const el of items) {
+          const isMatch = el.dataset.sourceId === sourceId;
+          el.classList.toggle("is-highlighted", isMatch);
+          if (isMatch) {
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+      }
+
+      function formatCitationsText(sources) {
+        const list = sources.length > 0 ? sources : fallbackSources;
+        return list
+          .map((item, idx) => {
+            const refParts = [item.section, item.page ? `p. ${item.page}` : ""].filter(Boolean);
+            const meta = refParts.length > 0 ? ` — ${refParts.join(", ")}` : "";
+            const urlPart = item.url ? ` (${item.url})` : "";
+            const snippetPart = item.snippet ? `\n   "${item.snippet}"` : "";
+            return `[${idx + 1}] ${item.title}${meta}${urlPart}${snippetPart}`;
+          })
+          .join("\n\n");
+      }
+
+      function renderSourcesBar(sources, { loading = false, label = "" } = {}) {
+        copyFeedback.textContent = "";
+        sourcesChips.textContent = "";
+        sourcesDetailList.textContent = "";
+
+        if (loading) {
+          activeSources = [];
+          sourcesBadge.textContent = "Sources (…)";
+          sourcesTurnLabel.textContent = "Loading citations…";
+          sourcesEmptyNote.textContent = "Retrieving references for this check…";
+          sourcesEmptyNote.hidden = false;
+          sourcesDrawerSummary.textContent = "View references & citations";
+          sourcesDrawerMeta.textContent = "Loading sources…";
+          sourcesFallback.hidden = false;
+          copyCitationsBtn.disabled = fallbackSources.length === 0;
+          return;
+        }
+
+        const safeSources = normalizeClientSources(sources);
+        activeSources = safeSources;
+        sourcesBadge.textContent = `Sources (${safeSources.length})`;
+        sourcesTurnLabel.textContent =
+          label || (safeSources.length > 0 ? "Linked to active check" : "No live citations returned");
+
+        if (safeSources.length === 0) {
+          sourcesEmptyNote.textContent =
+            "No live citations were returned for this response. Showing baseline official Knowledge Base & References below.";
+          sourcesEmptyNote.hidden = false;
+          sourcesDrawerSummary.textContent = "Knowledge Base & References";
+          sourcesDrawerMeta.textContent = "Baseline official references";
+          sourcesFallback.hidden = false;
+          copyCitationsBtn.disabled = fallbackSources.length === 0;
+          return;
+        }
+
+        sourcesEmptyNote.hidden = true;
+        sourcesDrawerSummary.textContent = `View references & citations (${safeSources.length})`;
+        sourcesDrawerMeta.textContent = label || "Citations for the active response";
+        sourcesFallback.hidden = true;
+        copyCitationsBtn.disabled = false;
+
+        for (const item of safeSources) {
+          const typeLabel = SOURCE_TYPE_LABELS[item.sourceType] || "Document";
+          const safeUrl = sanitizeHttpUrl(item.url);
+
+          if (safeUrl) {
+            const chip = document.createElement("a");
+            chip.className = "source-chip";
+            chip.href = safeUrl;
+            chip.target = "_blank";
+            chip.rel = "noopener noreferrer";
+            chip.title = `${item.title} (opens in a new tab)`;
+
+            const titleSpan = document.createElement("span");
+            titleSpan.textContent = item.title;
+            const typeSpan = document.createElement("span");
+            typeSpan.className = "source-chip-type";
+            typeSpan.textContent = typeLabel;
+
+            chip.appendChild(titleSpan);
+            chip.appendChild(typeSpan);
+            sourcesChips.appendChild(chip);
+          } else {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "source-chip";
+            chip.title = `Show details for ${item.title}`;
+
+            const titleSpan = document.createElement("span");
+            titleSpan.textContent = item.title;
+            const typeSpan = document.createElement("span");
+            typeSpan.className = "source-chip-type";
+            typeSpan.textContent = typeLabel;
+
+            chip.appendChild(titleSpan);
+            chip.appendChild(typeSpan);
+            chip.addEventListener("click", () => highlightSourceDetail(item.id));
+            sourcesChips.appendChild(chip);
+          }
+
+          const li = document.createElement("li");
+          li.className = "source-detail-item";
+          li.dataset.sourceId = item.id;
+
+          const head = document.createElement("div");
+          head.className = "source-detail-head";
+
+          const titleEl = document.createElement("span");
+          titleEl.className = "source-detail-title";
+          titleEl.textContent = item.title;
+
+          const badges = document.createElement("div");
+          badges.className = "source-detail-badges";
+
+          const typePill = document.createElement("span");
+          typePill.className = "source-pill";
+          typePill.textContent = typeLabel;
+          badges.appendChild(typePill);
+
+          if (typeof item.score === "number") {
+            const scorePill = document.createElement("span");
+            scorePill.className = "source-pill source-pill-score";
+            scorePill.textContent = `Match ${Math.round(item.score * 100)}%`;
+            badges.appendChild(scorePill);
+          }
+
+          head.appendChild(titleEl);
+          head.appendChild(badges);
+          li.appendChild(head);
+
+          const refParts = [item.section, item.page ? `Page ${item.page}` : ""].filter(Boolean);
+          if (refParts.length > 0) {
+            const sectionEl = document.createElement("p");
+            sectionEl.className = "source-detail-section";
+            sectionEl.textContent = refParts.join(" · ");
+            li.appendChild(sectionEl);
+          }
+
+          if (item.snippet) {
+            const snippetEl = document.createElement("p");
+            snippetEl.className = "source-detail-snippet";
+            snippetEl.textContent = item.snippet;
+            li.appendChild(snippetEl);
+          }
+
+          if (safeUrl) {
+            const linkEl = document.createElement("a");
+            linkEl.className = "source-detail-link";
+            linkEl.href = safeUrl;
+            linkEl.target = "_blank";
+            linkEl.rel = "noopener noreferrer";
+            linkEl.textContent = `${safeUrl} ↗`;
+            li.appendChild(linkEl);
+          }
+
+          sourcesDetailList.appendChild(li);
+        }
+      }
+
+      function renderHistory() {
+        historyList.textContent = "";
+        if (conversationTurns.length === 0) {
+          historySection.hidden = true;
+          return;
+        }
+        historySection.hidden = false;
+
+        for (let i = conversationTurns.length - 1; i >= 0; i -= 1) {
+          const turn = conversationTurns[i];
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "history-item-btn";
+          if (turn.id === activeTurnId) {
+            btn.setAttribute("aria-current", "true");
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "history-item-meta";
+          const leftMeta = document.createElement("span");
+          const needLabel = turn.need === "passport" ? "Passport" : "Scholarship";
+          leftMeta.textContent = `Turn ${turn.turnNumber} · ${needLabel} · ${turn.data.status}`;
+          const rightMeta = document.createElement("span");
+          const srcCount = normalizeClientSources(turn.data.sources).length;
+          rightMeta.textContent = `Sources (${srcCount})`;
+          meta.appendChild(leftMeta);
+          meta.appendChild(rightMeta);
+
+          const textEl = document.createElement("span");
+          textEl.className = "history-item-text";
+          textEl.textContent = turn.userText;
+
+          btn.appendChild(meta);
+          btn.appendChild(textEl);
+          btn.addEventListener("click", () => {
+            stopSpeaking();
+            activeTurnId = turn.id;
+            renderResult(turn.data, turn.lang, {
+              autoSpeak: false,
+              turnLabel: `Showing sources for Turn ${turn.turnNumber}`,
+            });
+            renderHistory();
+          });
+
+          li.appendChild(btn);
+          historyList.appendChild(li);
+        }
+      }
+
+      copyCitationsBtn.addEventListener("click", async () => {
+        const text = formatCitationsText(activeSources);
+        if (!text) {
+          return;
+        }
+        let copied = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(temp);
+        }
+        copyFeedback.textContent = copied ? "Copied citations!" : "Copy failed — select manually.";
+        window.setTimeout(() => {
+          if (copyFeedback.textContent) {
+            copyFeedback.textContent = "";
+          }
+        }, 2500);
+      });
 
       const STATUS_META = {
         "ALL GOOD": { icon: "✔", label: "ALL GOOD" },
@@ -880,7 +1731,7 @@
         form.setAttribute("aria-busy", String(isLoading));
       }
 
-      function hideResults() {
+      function hideResults({ resetSources = true } = {}) {
         emergencyBanner.hidden = true;
         emergencyText.textContent = "";
         resultCard.hidden = true;
@@ -892,9 +1743,12 @@
         resultSummary.textContent = "";
         lastSpeechChunks = [];
         stopSpeaking();
+        if (resetSources) {
+          renderSourcesBar([], { loading: false, label: "Knowledge base ready" });
+        }
       }
 
-      function renderResult(data, lang) {
+      function renderResult(data, lang, { autoSpeak = true, turnLabel = "" } = {}) {
         const status = STATUS_META[data.status] ? data.status : "REFUSAL";
         const meta = STATUS_META[status];
         const summary = typeof data.summary === "string" ? data.summary : "";
@@ -944,10 +1798,12 @@
         speakBtn.hidden = speechChunks.length === 0;
         resultCard.hidden = false;
 
+        renderSourcesBar(data.sources, { loading: false, label: turnLabel });
+
         lastSpeechChunks = speechChunks;
         lastLang = lang;
         announce(`${meta.label}. ${summary}`);
-        if (speechChunks.length > 0) {
+        if (autoSpeak && speechChunks.length > 0) {
           speak(speechChunks, lang);
         }
       }
@@ -966,6 +1822,7 @@
         resultCard.hidden = false;
         lastSpeechChunks = [];
         stopSpeaking();
+        renderSourcesBar([], { loading: false, label: "Request failed — fallback references shown" });
         announce(`Error. ${message}`);
       }
 
@@ -992,8 +1849,9 @@
         userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note");
 
         stopSpeaking();
-        hideResults();
+        hideResults({ resetSources: false });
         setLoading(true);
+        renderSourcesBar([], { loading: true });
 
         try {
           const response = await fetch("/api/check-docs", {
@@ -1010,7 +1868,24 @@
             return;
           }
 
-          renderResult(data, lang);
+          const turn = {
+            id: `turn-${Date.now()}-${conversationTurns.length + 1}`,
+            turnNumber: conversationTurns.length + 1,
+            need,
+            lang,
+            userText,
+            data: {
+              ...data,
+              sources: normalizeClientSources(data.sources),
+            },
+          };
+          conversationTurns.push(turn);
+          activeTurnId = turn.id;
+          renderHistory();
+          renderResult(turn.data, lang, {
+            autoSpeak: true,
+            turnLabel: `Showing sources for Turn ${turn.turnNumber}`,
+          });
         } catch {
           renderError("Network error while contacting the server. Make sure node server.js is running.");
         } finally {
@@ -1047,7 +1922,9 @@
         userTextError.hidden = true;
         userTextEl.removeAttribute("aria-invalid");
         userTextEl.setAttribute("aria-describedby", "userText-hint privacy-note");
-        hideResults();
+        activeTurnId = null;
+        renderHistory();
+        hideResults({ resetSources: true });
         userTextEl.focus();
       });
 
@@ -1108,6 +1985,10 @@
           }
         });
       }
+
+      renderFallbackKnowledgeBase();
+      renderSourcesBar([], { loading: false, label: "Knowledge base ready" });
+      loadFallbackSources();
     </script>
   </body>
 </html>

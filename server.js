@@ -14,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 const PACK_PATH = path.join(__dirname, "pack.json");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const ALLOWED_STATUSES = new Set(["ALL GOOD", "NEEDS ATTENTION", "REFUSAL"]);
+const ALLOWED_SOURCE_TYPES = new Set(["web", "document", "database", "api"]);
 
 const app = express();
 app.use(cors());
@@ -61,7 +62,180 @@ function redactSensitiveNumbers(text) {
     .replace(/\b\d{9,}\b/g, "[ID REDACTED]");
 }
 
-function buildNormalizedResponse(raw, fallbackLang) {
+function sanitizeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== "string") {
+    return undefined;
+  }
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function sanitizeSources(rawSources) {
+  if (!Array.isArray(rawSources)) {
+    return [];
+  }
+  const sanitized = [];
+  for (let i = 0; i < rawSources.length; i += 1) {
+    const item = rawSources[i];
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const title = typeof item.title === "string" ? item.title.trim() : "";
+    if (!title) {
+      continue;
+    }
+    const id =
+      typeof item.id === "string" && item.id.trim()
+        ? item.id.trim()
+        : `source-${i + 1}`;
+    const sourceType = ALLOWED_SOURCE_TYPES.has(item.sourceType)
+      ? item.sourceType
+      : "document";
+    const safeUrl = sanitizeHttpUrl(item.url);
+    const entry = {
+      id,
+      title,
+      sourceType,
+    };
+    if (safeUrl) {
+      entry.url = safeUrl;
+    }
+    if (typeof item.snippet === "string" && item.snippet.trim()) {
+      entry.snippet = item.snippet.trim();
+    }
+    if (typeof item.section === "string" && item.section.trim()) {
+      entry.section = item.section.trim();
+    }
+    if (typeof item.page === "string" && item.page.trim()) {
+      entry.page = item.page.trim();
+    } else if (typeof item.page === "number" && Number.isFinite(item.page)) {
+      entry.page = String(item.page);
+    }
+    if (
+      typeof item.score === "number" &&
+      Number.isFinite(item.score) &&
+      item.score >= 0 &&
+      item.score <= 1
+    ) {
+      entry.score = Math.round(item.score * 100) / 100;
+    }
+    sanitized.push(entry);
+  }
+  return sanitized;
+}
+
+function computeChecklistMatchScore(checklist, userText) {
+  const items = Array.isArray(checklist?.required) ? checklist.required : [];
+  const lowerText = String(userText || "").toLowerCase();
+  if (items.length === 0 || !lowerText.trim()) {
+    return 0.75;
+  }
+  const stopWords = new Set([
+    "the",
+    "and",
+    "for",
+    "from",
+    "with",
+    "your",
+    "have",
+    "only",
+    "proof",
+    "document",
+    "accepted",
+    "official",
+    "applicable",
+    "current",
+  ]);
+  let matchedCount = 0;
+  for (const item of items) {
+    const words = String(item?.name || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !stopWords.has(w));
+    if (words.some((w) => lowerText.includes(w))) {
+      matchedCount += 1;
+    }
+  }
+  if (matchedCount === 0) {
+    return 0.72;
+  }
+  return Math.min(0.99, Math.round((0.72 + (matchedCount / items.length) * 0.27) * 100) / 100);
+}
+
+function buildSourcesForChecklist(checklist, needKey, { status, missingDocs, userText } = {}) {
+  if (!checklist || status === "REFUSAL") {
+    return [];
+  }
+
+  const sources = [];
+  const safeUrl = sanitizeHttpUrl(checklist.url);
+  if (safeUrl) {
+    sources.push({
+      id: `${needKey}-official-portal`,
+      title: checklist.title || needKey,
+      url: safeUrl,
+      section: checklist.office || "Official Government Portal",
+      snippet: checklist.note || "Verify exact requirements directly on the official portal.",
+      sourceType: "web",
+      score: 1.0,
+    });
+  }
+
+  const allItems = Array.isArray(checklist.required) ? checklist.required : [];
+  const mandatoryCount = allItems.filter((item) => Boolean(item?.required)).length;
+  const optionalCount = allItems.length - mandatoryCount;
+  const missingList = Array.isArray(missingDocs) ? missingDocs.filter(Boolean) : [];
+  const snippetParts = [
+    `Checked against ${mandatoryCount} mandatory and ${optionalCount} optional checklist items.`,
+  ];
+  if (missingList.length > 0) {
+    snippetParts.push(`Flagged missing/unclear: ${missingList.slice(0, 3).join(", ")}${missingList.length > 3 ? "…" : ""}.`);
+  }
+
+  sources.push({
+    id: `${needKey}-kb-checklist`,
+    title: `Kagaz AI Knowledge Base — ${checklist.title || needKey} Checklist`,
+    section: `pack.json › ${needKey}.required`,
+    snippet: snippetParts.join(" "),
+    sourceType: "document",
+    score: computeChecklistMatchScore(checklist, userText),
+  });
+
+  return sanitizeSources(sources);
+}
+
+function buildFallbackKnowledgeBaseSources(pack) {
+  const entries = [];
+  for (const [key, checklist] of Object.entries(pack || {})) {
+    const safeUrl = sanitizeHttpUrl(checklist?.url);
+    if (!safeUrl) {
+      continue;
+    }
+    entries.push({
+      id: `kb-${key}`,
+      title: checklist?.title || key,
+      url: safeUrl,
+      section: checklist?.office || "Official Portal",
+      snippet: checklist?.note || "Official reference portal.",
+      sourceType: "web",
+    });
+  }
+  return sanitizeSources(entries);
+}
+
+function buildNormalizedResponse(raw, fallbackLang, sources = []) {
   const isHinglish = fallbackLang === "hinglish";
   const status = ALLOWED_STATUSES.has(raw?.status) ? raw.status : "REFUSAL";
   const summary =
@@ -87,6 +261,7 @@ function buildNormalizedResponse(raw, fallbackLang) {
     missingDocs,
     nextStep,
     isEmergency,
+    sources: sanitizeSources(sources),
   };
 }
 
@@ -158,12 +333,18 @@ app.post("/api/check-docs", async (req, res) => {
             isEmergency: false,
           },
           normalizedLang,
+          [],
         ),
       );
     }
 
     const safeUserText = redactSensitiveNumbers(userText).trim();
     if (!safeUserText) {
+      const promptSources = buildSourcesForChecklist(checklist, needKey, {
+        status: "NEEDS ATTENTION",
+        missingDocs: [],
+        userText: "",
+      });
       return res.json(
         buildNormalizedResponse(
           {
@@ -180,6 +361,7 @@ app.post("/api/check-docs", async (req, res) => {
             isEmergency: false,
           },
           normalizedLang,
+          promptSources,
         ),
       );
     }
@@ -198,9 +380,17 @@ app.post("/api/check-docs", async (req, res) => {
 
     const content = interaction.output_text || "{}";
     const parsed = JSON.parse(content);
-    const result = buildNormalizedResponse(parsed, normalizedLang);
+    const normalized = buildNormalizedResponse(parsed, normalizedLang);
+    const sources = buildSourcesForChecklist(checklist, needKey, {
+      status: normalized.status,
+      missingDocs: normalized.missingDocs,
+      userText: safeUserText,
+    });
 
-    return res.json(result);
+    return res.json({
+      ...normalized,
+      sources,
+    });
   } catch (error) {
     console.error("Error in /api/check-docs:", error?.message || error);
     return res.status(500).json({
@@ -270,6 +460,22 @@ app.post("/api/tts", async (req, res) => {
     console.error("Error in /api/tts:", error?.message || error);
     return res.status(500).json({
       error: "Failed to synthesize speech. Please try again.",
+    });
+  }
+});
+
+app.get("/api/sources", async (req, res) => {
+  try {
+    const packRaw = await readFile(PACK_PATH, "utf-8");
+    const pack = JSON.parse(packRaw);
+    return res.json({
+      sources: buildFallbackKnowledgeBaseSources(pack),
+    });
+  } catch (error) {
+    console.error("Error in /api/sources:", error?.message || error);
+    return res.status(500).json({
+      sources: [],
+      error: "Failed to load knowledge base references.",
     });
   }
 });
